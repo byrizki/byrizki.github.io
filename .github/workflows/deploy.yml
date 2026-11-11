@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '0 0 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -38,6 +40,13 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install
+
+      - name: Fetch latest git data
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GITLAB_PAT: ${{ secrets.GITLAB_PAT }}
+          GITLAB_URL: ${{ secrets.GITLAB_URL }}
+        run: pnpm fetch:data
 
       - name: Build with Nuxt
         run: pnpm nuxt build --preset github_pages
